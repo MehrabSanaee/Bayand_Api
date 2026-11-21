@@ -1,0 +1,11 @@
+{
+    "name": "Balon",
+    "alias": "balon",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Balon\\App\\Providers\\BalonServiceProvider"
+    ],
+    "files": []
+}

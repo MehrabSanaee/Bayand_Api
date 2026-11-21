@@ -1,0 +1,9 @@
+{
+    "Panel": true,
+    "Loan": true,
+    "Vendors": true,
+    "Support": true,
+    "CPG": true,
+    "Payment": true,
+    "Balon": true
+}

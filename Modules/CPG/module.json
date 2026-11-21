@@ -1,0 +1,11 @@
+{
+    "name": "CPG",
+    "alias": "cpg",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\CPG\\App\\Providers\\CPGServiceProvider"
+    ],
+    "files": []
+}
