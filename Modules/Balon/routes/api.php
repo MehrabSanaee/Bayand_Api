@@ -62,4 +62,6 @@ Route::prefix('balon')->group(function () {
     Route::post('/admin-upload-file', [BalonController::class, 'adminUploadFile']);
     Route::post('/admin-create-request', [BalonController::class, 'adminCreateRequest']);
     Route::post('/admin-update-request', [BalonController::class, 'adminUpdateLoan']);
+    Route::get('/get-request-count', [BalonController::class, 'requestsCount']);
+
 });
