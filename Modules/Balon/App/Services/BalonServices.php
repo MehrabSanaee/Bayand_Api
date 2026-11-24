@@ -151,6 +151,42 @@ class BalonServices
         }
     }
 
+    /**
+     * Check a requested amount (Rial) and loan due (months) against the bank loan policies.
+     * Policy amounts are in million Toman. Returns null when valid, otherwise an error message.
+     */
+    public function validateAgainstPolicies($amountRial, $loanDue)
+    {
+        $policies = $this->getLoanPolicies();
+        if (!is_array($policies)) {
+            return 'امکان دریافت سقف وام از سرویس بانک وجود ندارد. لطفا دقایقی دیگر مجددا تلاش کنید.';
+        }
+
+        $amount = ((float) $amountRial) / 10000000; // Rial -> million Toman
+        $amountMatched = false;
+        foreach ($policies as $policy) {
+            if (!is_array($policy) || !isset($policy['amount']['lower'], $policy['amount']['upper'])) {
+                continue;
+            }
+            $lower = (float) $policy['amount']['lower'];
+            $upper = (float) $policy['amount']['upper'];
+            $bounds = $policy['amount']['bounds'] ?? '[)';
+            $aboveLower = str_starts_with($bounds, '(') ? $amount > $lower : $amount >= $lower;
+            $belowUpper = str_ends_with($bounds, ']') ? $amount <= $upper : $amount < $upper;
+            if (!$aboveLower || !$belowUpper) {
+                continue;
+            }
+            $amountMatched = true;
+            if (in_array((int) $loanDue, array_map('intval', $policy['possible_loan_dues'] ?? []), true)) {
+                return null;
+            }
+        }
+
+        return $amountMatched
+            ? 'مدت بازپرداخت انتخابی برای این مبلغ مجاز نیست.'
+            : 'مبلغ درخواستی خارج از سقف و کف مجاز وام است.';
+    }
+
     public function uploadFile($file)
     {
         if (!$this->ensureValidToken()) {

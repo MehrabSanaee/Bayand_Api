@@ -46,20 +46,19 @@ class BalonController extends Controller
     public function getLoanPolicies()
     {
         $policies = $this->baloanService->getLoanPolicies();
-        // Check if user's auth level is less than 1
-        $user = Auth::user();
-        $policies['authVerfiy'] = true; // Default value
-
-        if ($user && !$user->address) {
-            $policies['authVerfiy'] = false;
-        }
-
 
         if (!$policies) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Failed to fetch loan policies'
             ], 500);
+        }
+
+        $user = Auth::user();
+        $policies['authVerfiy'] = true; // Default value
+
+        if ($user && !$user->address) {
+            $policies['authVerfiy'] = false;
         }
 
         return $policies;
@@ -278,6 +277,18 @@ class BalonController extends Controller
             'payment_installment' => 'required|numeric',
             'occupation_type' => 'required|string'
         ]);
+
+        // Enforce the bank's loan ceiling/floor and allowed dues
+        $policyError = $this->baloanService->validateAgainstPolicies(
+            $validatedData['requested_credit'],
+            $validatedData['payback_period']
+        );
+        if ($policyError) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $policyError,
+            ], 422);
+        }
 
         $oldRequest = Balon::where('user_id', Auth::id())->latest()->first();
         $oldRequest->requested_credit = $validatedData['requested_credit'];
